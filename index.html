@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="az">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fatiməyə Həsr olunmuş Sayt</title>
+    <style>
+         :root {
+            --accent: #ff6fa3;
+            --bg: #fff7fb;
+            --text: #222;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body,
+        html {
+            height: 100%;
+            margin: 0;
+            font-family: Inter, ui-sans-serif, system-ui, Arial;
+            background: var(--bg);
+            color: var(--text)
+        }
+        
+        .center {
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+        
+        body.locked {
+            overflow: hidden;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .bg-picker {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+        
+        #entry {
+            pointer-events: auto;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.7));
+            z-index: 9999;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #entry .box {
+            width: 360px;
+            background: linear-gradient(180deg, #fff, #ffeef8);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            color: #222;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4)
+        }
+        
+        #entry input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 16px
+        }
+        
+        #entry button {
+            margin-top: 12px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer
+        }
+        
+        #entry .hint {
+            font-size: 13px;
+            color: #444;
+            margin-top: 10px
+        }
+        
+        #codeMsg {
+            min-height: 22px
+        }
+        /* ==== ARXA FON RƏNG SEÇİCİSİNİ GÖZƏLLƏŞDİR ==== */
+        
+        #gameWrap {
+            position: relative;
+            height: 420px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #ffeef8, #fff7fb);
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .game-ui,
+        .game-controls {
+            position: absolute;
+            top: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            z-index: 6;
+            backdrop-filter: blur(4px);
+        }
+        
+        .game-ui {
+            left: 12px;
+        }
+        
+        .game-controls {
+            right: 12px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 107, 163, 0.4);
+        }
+        
+        #gameOverText {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 24px 32px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            animation: popIn 0.4s ease;
+        }
+        
+        @keyframes popIn {
+            from {
+                transform: translate(-50%, -60%);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%);
+                opacity: 1;
+            }
+        }
+        
+        #gameOverText h2 {
+            margin: 0 0 12px;
+            font-size: 32px;
+            color: #d0006f;
+        }
+        
+        .toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 30px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        #bgColor {
+            width: 56px;
+            height: 56px;
+            padding: 0;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(45deg, #ffb3c6, #d7b3ff, #b3fff0, #ffd9a6);
+            transition: all 0.3s ease;
+            outline: none;
+            overflow: hidden;
+        }
+        
+        #bgColor:hover {
+            transform: scale(1.1) translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+        }
+        
+        #bgColor::-webkit-color-swatch-wrapper {
+            padding: 0;
+            border: none;
+        }
+        
+        #bgColor::-webkit-color-swatch {
+            border: none;
+            border-radius: 14px;
+        }
+        /* Əlavə olaraq label-ı da gözəlləşdirək */
+        
+        #bgColor+label,
+        label[for="bgColor"] {
+            font-weight: 600;
+            color: #444;
+            margin-right: 12px;
+        }
+        
+        header {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            padding: 18px 24px
+        }
+        
+        header img.avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 3px solid #fff;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12)
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 20px
+        }
+        
+        header p.sub {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #444
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 20px
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 20px
+        }
+        
+        .card {
+            background: #fff;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(12, 15, 20, 0.06)
+        }
+        
+        .poem {
+            font-style: italic;
+            font-size: 18px;
+            line-height: 1.6
+        }
+        
+        .story {
+            font-size: 15px;
+            color: #333
+        }
+        
+        .controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+        
+        .color-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12)
+        }
+        
+        .bg-picker {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+        
+        .flower {
+            position: fixed;
+            top: -80px;
+            animation: fall linear infinite;
+            opacity: 0.95;
+            z-index: 2
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(120vh) rotate(360deg)
+            }
+        }
+        
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: #666
+        }
+        
+        @media(max-width:900px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+            .container {
+                padding: 12px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="entry" class="center" aria-modal="true" role="dialog" style="display:none;opacity:0">
+        <div class="box" role="document">
+            <h2>Sayta giriş üçün kod tələb olunur</h2>
+            <p>Saytda gizli olan hissəni yalnız düzgün kod ilə açmaq olar.</p>
+            <input id="codeInput" placeholder="Kodu daxil edin" autocomplete="off" />
+            <button id="enterBtn">Giriş</button>
+            <div class="hint">Kod nümunəsi: <strong>Fatimə</strong></div>
+            <div id="codeMsg" style="margin-top:10px;color:#b00;font-weight:700"></div>
+        </div>
+    </div>
+
+    <header class="container">
+        <img class="avatar" src="573116788_17860782006532737_4811431374411610035_n.jpg" alt="Fatimə">
+        <div>
+            <h1>Fatiməyə həsr olunub — Xüsusi sayt</h1>
+            <p class="sub">Gözəl sözlər, şeir, nağıl və sevgiyə aid oyun — hamısı buradadır.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="grid">
+            <section class="card">
+                <h2>Fatiməyə Gözəl Sözlər</h2>
+                <p class="poem">Fatimə, sənin gülüşün — günəşin şəfəqidir,<br>Əlindəki hər an, ürəklərə şəfa verir.<br>Sənsiz dünya yarımdır, səsin ruhu oxşar,<br>Sənin adınla hər səhər daha bir ümid doğar.</p>
+
+                <h3>Qısa Nağıl</h3>
+                <p class="story">Bir zamanlar kiçik bir şəhərdə Fatimə adlı incə ürəkli bir qız yaşayıb. O, hər gün bağçada gəzib səmalara baxar, ulduzlara arzulayardı. Bir gün göydən nazik bir işıq düşdü — o işıq Fatimənin yaxşılığını görüb ona gülümsədi. Həmin gündən
+                    sonra hər kəsin qəlbində bir az daha çox sevgi və mərhəmət yığışdı. Fatimənin səmimiyyəti şəhəri dəyişdi — insanlar daha çox sevməyə başladı.</p>
+
+                <h3>Sevgi Mesajları</h3>
+                <ul>
+                    <li>Fatimə, sən mənim ən gözəl xəyalımsan.</li>
+                    <li>Səninlə hər saniyə bir nağıldır; səninlə olmaq — ən böyük hədiyyəmdir.</li>
+                    <li>Sənsiz dünya boşdu, səsinlə hər şey tamamdır.</li>
+                </ul>
+
+                <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <div class="bg-picker">
+                        <strong>Sevimli rənglər:</strong>
+                        <div class="color-swatch" style="background:#ffb3c6" data-color="#ffb3c6" title="Çəhrayı"></div>
+                        <div class="color-swatch" style="background:#d7b3ff" data-color="#d7b3ff" title="Lavanda"></div>
+                        <div class="color-swatch" style="background:#ffd9a6" data-color="#ffd9a6" title="Şaftalı"></div>
+                        <div class="color-swatch" style="background:#b3fff0" data-color="#b3fff0" title="Aqua"></div>
+                        <div class="color-swatch" style="background:#c7d7ff" data-color="#c7d7ff" title="Göy"></div>
+                        <div class="color-swatch" style="background:#b7ffb3" data-color="#b7ffb3" title="Yaşıl"></div>
+                    </div>
+                    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+                        <label for="bgColor">Arxa fon rəngi:</label>
+                        <input id="bgColor" type="color" value="#fff7fb" />
+                    </div>
+                </div>
+
+                <h3 style="margin-top:14px">Instagram</h3>
+                <p>Instagram səhifəni burada göstərə bilərik.</p>
+                <div style="display:flex;gap:10px;align-items:center">
+                    <img src="Instagram_logo_2022.svg.webp" alt="fatima" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,0.08)">
+                    <div>
+                        <input id="instaInput" placeholder="Instagram linkinizi buraya yapışdırın" style="width:260px;padding:8px;border-radius:8px;border:1px solid #ddd" />
+                        <div style="margin-top:8px">
+                            <button id="openInsta" class="btn">Instagram səhifəni aç</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Oyun tam silindi, onun yerinə sadə bir kart qoyuldu ki, layout pozulmasın -->
+            <aside class="card">
+                <h2>Ürək Oyunu</h2>
+                <div id="gameWrap">
+                    <canvas id="gameCanvas"></canvas>
+
+                    <!-- Game Over overlay (oyunun içində) -->
+                    <div id="gameOverText">
+                        <h2>Game Over ♡</h2>
+                        <p>Skor: <strong id="goScore">0</strong></p>
+                        <p>Ən yaxşısı: <strong id="goBest">0</strong></p>
+                        <button id="restartInGame" class="btn">Yenidən Başla</button>
+                    </div>
+
+                    <div class="game-ui">Skor: <span id="score">0</span></div>
+                    <div class="game-controls">
+                        <div style="background:rgba(255,255,255,0.9);padding:6px 12px;border-radius:10px;font-weight:600">
+                            Ən yaxşı: <strong id="best">0</strong>
+                        </div>
+                        <button id="restart" class="btn">Restart</button>
+                    </div>
+                </div>
+
+                <p style="margin-top:12px;color:#555;font-size:14px">
+                    Siçan və ya barmaqla aşağıdakı qara xətti hərəkət etdirərək düşən ürəkləri tut ♡<br> Bir ürək dibə düşsə oyun bitər.
+                </p>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <small>Sayt Fatiməyə həsr olunub. İstənilən dəyişiklik üçün mənə yazın.</small>
+    </footer>
+
+    <script>
+        /* ---------- ENTRY / LOCK ---------- */
+        const entry = document.getElementById('entry');
+        const enterBtn = document.getElementById('enterBtn');
+        const codeInput = document.getElementById('codeInput');
+        const codeMsg = document.getElementById('codeMsg');
+        const REQUIRED_CODE = 'Fatimə';
+
+        function openEntryFocus() {
+            if (entry && entry.style.display !== 'none') codeInput.focus();
+        }
+
+        enterBtn.addEventListener('click', tryCode);
+        codeInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') tryCode();
+        });
+
+        function tryCode() {
+            const v = codeInput.value.trim();
+            if (v === REQUIRED_CODE) {
+                entry.style.transition = 'opacity 0.35s';
+                entry.style.opacity = '0';
+                setTimeout(() => {
+                    entry.style.display = 'none';
+                }, 350);
+                document.body.classList.remove('locked');
+                localStorage.setItem('fatime_unlocked', '1');
+            } else {
+                codeMsg.textContent = 'Səhv kod. Bir daha cəhd edin.';
+            }
+        }
+
+        if (localStorage.getItem('fatime_unlocked') === '1') {
+            if (entry) entry.style.display = 'none';
+            document.body.classList.remove('locked');
+        } else {
+            if (entry) {
+                entry.style.display = '';
+                entry.style.opacity = '1';
+            }
+            document.body.classList.add('locked');
+            window.addEventListener('load', openEntryFocus);
+        }
+
+        /* ---------- BACKGROUND / PRESETS ---------- */
+        document.querySelectorAll('.color-swatch').forEach(s => {
+            s.addEventListener('click', () => {
+                const c = s.getAttribute('data-color');
+                setBg(c);
+            });
+        });
+        const bgColorInput = document.getElementById('bgColor');
+        if (bgColorInput) bgColorInput.addEventListener('input', (e) => setBg(e.target.value));
+
+        function setBg(c) {
+            if (!c) return;
+            document.documentElement.style.setProperty('--bg', c);
+            localStorage.setItem('fatime_bg', c);
+        }
+        if (localStorage.getItem('fatime_bg')) setBg(localStorage.getItem('fatime_bg'));
+
+        /* ---------- INSTAGRAM ---------- */
+        const openInsta = document.getElementById('openInsta');
+        if (openInsta) {
+            openInsta.addEventListener('click', () => {
+                let link = document.getElementById('instaInput').value.trim() || '#';
+                if (link === '#') return alert('Instagram linkinizi daxil edin');
+                window.open(link, '_blank');
+            });
+        }
+
+        /* ---------- FLOATING FLOWERS ---------- */
+        const flowerImgs = [
+            'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="16" r="6" fill="%23ffb3c6"/><path d="M12 28c8 6 24 6 32 0" stroke="%23ffd9a6" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+            'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="8" fill="%23d7b3ff"/></svg>'
+        ];
+
+        function spawnFlower() {
+            const img = document.createElement('img');
+            img.className = 'flower';
+            img.src = flowerImgs[Math.random() < 0.5 ? 0 : 1];
+            img.style.left = Math.random() * 100 + 'vw';
+            img.style.width = (24 + Math.random() * 56) + 'px';
+            img.style.animationDuration = (8 + Math.random() * 10) + 's';
+            img.style.opacity = 0.9 - Math.random() * 0.5;
+            document.body.appendChild(img);
+            setTimeout(() => img.remove(), 20000);
+        }
+        setInterval(spawnFlower, 800);
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let W = canvas.width = canvas.clientWidth;
+        let H = canvas.height = canvas.clientHeight;
+
+        const scoreEl = document.getElementById('score');
+        const bestEl = document.getElementById('best');
+        const goScoreEl = document.getElementById('goScore');
+        const goBestEl = document.getElementById('goBest');
+        const gameOverEl = document.getElementById('gameOverText');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        document.body.appendChild(toast);
+
+        let score = 0,
+            best = Number(localStorage.getItem('fatime_best') || 0);
+        bestEl.textContent = best;
+        let hearts = [],
+            gameOver = false,
+            prevScore = 0;
+
+        const catcher = {
+            x: W / 2 - 50,
+            y: H - 40,
+            w: 100,
+            h: 16
+        };
+
+        function resize() {
+            W = canvas.width = canvas.clientWidth;
+            H = canvas.height = canvas.clientHeight;
+            catcher.y = H - 40;
+        }
+        window.addEventListener('resize', resize);
+
+        canvas.addEventListener('mousemove', e => {
+            const rect = canvas.getBoundingClientRect();
+            catcher.x = e.clientX - rect.left - catcher.w / 2;
+            clampCatcher();
+        });
+        canvas.addEventListener('touchmove', e => {
+            e.preventDefault();
+            const t = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            catcher.x = t.clientX - rect.left - catcher.w / 2;
+            clampCatcher();
+        });
+
+        function clampCatcher() {
+            if (catcher.x < 0) catcher.x = 0;
+            if (catcher.x + catcher.w > W) catcher.x = W - catcher.w;
+        }
+
+        function spawnHeart() {
+            hearts.push({
+                x: 40 + Math.random() * (W - 80),
+                y: -40,
+                vy: 1.8 + Math.random() * 1.6,
+                size: 20 + Math.random() * 20
+            });
+        }
+
+        function drawHeart(x, y, size) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size / 24, size / 24);
+            ctx.fillStyle = 'rgba(255,105,140,0.95)';
+            ctx.beginPath();
+            ctx.moveTo(12, 21);
+            ctx.bezierCurveTo(12, 21, 2, 13, 2, 7);
+            ctx.bezierCurveTo(2, 3, 5, 0, 8, 0);
+            ctx.bezierCurveTo(10, 0, 12, 2, 12, 4);
+            ctx.bezierCurveTo(12, 2, 14, 0, 16, 0);
+            ctx.bezierCurveTo(19, 0, 22, 3, 22, 7);
+            ctx.bezierCurveTo(22, 13, 12, 21, 12, 21);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function update() {
+            if (gameOver) return;
+            if (hearts.length === 0 || Math.random() < 0.03) spawnHeart();
+
+            for (let i = hearts.length - 1; i >= 0; i--) {
+                const h = hearts[i];
+                h.y += h.vy;
+
+                if (h.y > catcher.y - h.size / 2 && h.y < catcher.y + catcher.h + h.size / 2 &&
+                    h.x > catcher.x && h.x < catcher.x + catcher.w) {
+                    score++;
+                    scoreEl.textContent = score;
+                    hearts.splice(i, 1);
+                    continue;
+                }
+
+                // Ürək dibə tam toxunanda bitir + bir az sərbəstlik
+                if (h.y > H + 50) {
+                    endGame();
+                    return;
+                }
+            }
+        }
+
+
+        function render() {
+            ctx.clearRect(0, 0, W, H);
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#fff0fa');
+            grad.addColorStop(1, '#fff7fb');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+
+            hearts.forEach(h => drawHeart(h.x, h.y, h.size));
+
+            ctx.fillStyle = 'rgba(50,10,50,0.95)';
+            ctx.fillRect(catcher.x, catcher.y, catcher.w, catcher.h);
+        }
+
+        function loop() {
+            update();
+            render();
+            if (!gameOver) requestAnimationFrame(loop);
+        }
+
+        function endGame() {
+            gameOver = true;
+            if (score > best) {
+                best = score;
+                localStorage.setItem('fatime_best', best);
+                bestEl.textContent = best;
+            }
+            goScoreEl.textContent = score;
+            goBestEl.textContent = best;
+            gameOverEl.style.display = 'block';
+        }
+
+        function restartGame() {
+            prevScore = score;
+            if (prevScore > 0) {
+                toast.textContent = `Əvvəlki skor: ${prevScore}  ♡  Ən yaxşı: ${best}`;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2200);
+            }
+            score = 0;
+            scoreEl.textContent = 0;
+            hearts = [];
+            gameOver = false;
+            gameOverEl.style.display = 'none';
+            spawnHeart();
+            loop();
+        }
+
+        document.getElementById('restart').onclick = restartGame;
+        document.getElementById('restartInGame').onclick = restartGame;
+
+        // Oyunu başlad
+        resize();
+        spawnHeart();
+        loop();
+    </script>
+</body>
+
+</html>
